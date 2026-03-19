@@ -19,9 +19,25 @@ function getTerminalWidth() {
     if (typeof stdoutColumns === 'number' && Number.isFinite(stdoutColumns) && stdoutColumns > 0) {
         return Math.floor(stdoutColumns);
     }
+    // When stdout is piped (e.g. statusline subprocess), try stderr which may still be a TTY
+    const stderrColumns = process.stderr?.columns;
+    if (typeof stderrColumns === 'number' && Number.isFinite(stderrColumns) && stderrColumns > 0) {
+        return Math.floor(stderrColumns);
+    }
     const envColumns = Number.parseInt(process.env.COLUMNS ?? '', 10);
     if (Number.isFinite(envColumns) && envColumns > 0) {
         return envColumns;
+    }
+    // Fallback: try tput cols
+    try {
+        const { execSync } = require('child_process');
+        const cols = Number.parseInt(execSync('tput cols', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim(), 10);
+        if (Number.isFinite(cols) && cols > 0) {
+            return cols;
+        }
+    }
+    catch {
+        // tput not available
     }
     return null;
 }
