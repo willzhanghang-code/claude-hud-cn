@@ -2,9 +2,7 @@
 node_modules/
 
 # Build artifacts
-# dist/ is gitignored but exists on main - CI builds and commits it after each merge.
-# See .github/workflows/build-dist.yml
-dist/
+# dist/ is included in repo so users can clone and use directly without building
 *.tsbuildinfo
 
 # Logs
